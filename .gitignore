@@ -62,3 +62,6 @@ changes_log.html
 # Python (pypomp/GPU port)
 __pycache__/
 *.pyc
+
+# R data objects
+*.rds

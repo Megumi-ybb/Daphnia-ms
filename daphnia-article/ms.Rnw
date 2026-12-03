@@ -204,7 +204,8 @@ We analyze data from a mesocosm experiment in which two species of the freshwate
 Time series data were collected on replicated mesocosms under six treatment conditions.
 Iterated filtering enables maximization of the likelihood for scientifically motivated nonlinear partially observed Markov process models, providing access to standard likelihood-based methods for parameter estimation, confidence intervals, hypothesis testing, model selection and diagnostics.
 This toolbox allows scientists to propose and evaluate scientifically motivated stochastic dynamic models for panel data, constrained only by the requirement to write code to simulate from the model and to specify a measurement distribution describing how the system state is observed.
-{\revision\editAbstractScience}
+Scientifically, we found that mesocosms in a treatment group behave as stochastic replicates: across all treatment-by-species combinations considered, a model with parameters shared across replicate mesocosms is preferred over models with mesocosm-specific parameters using a parametric bootstrap likelihood ratio test.
+Thus, stochastic models can provide a parsimonious explanation of the observed variation between replicates.
 \end{abstract}
 
 \begin{keyword}
@@ -232,7 +233,7 @@ Partially observed Markov process (POMP) models, also known as hidden Markov mod
   Thus, mechanistic models are invaluable tools for addressing challenges in ecology \citep{mouquet15}.
 
   Collections of time series on related but disjoint systems are called panel data, also known as longitudinal data.
-\revision{\editMesocosm}
+Each component system is called a unit, and the units may be sites in a field study (e.g., plots, lakes) or independent microcosms (e.g., test tube experiments) or mesocosms (e.g., experimental ecosystems in buckets or small pools).
   Studying the entire panel may allow precision in statistical conclusions that is unattainable from a single unit.
   Alternatively, scientists may be interested in specific differences between the units, requiring the investigation of the entire panel of data.
   For either of these goals, investigation of panel data leads to the challenging statistical task of fitting a collection of related nonlinear or non-Gaussian vector-valued POMP models, called a PanelPOMP model \citep{breto20,breto25}.
@@ -250,7 +251,9 @@ Partially observed Markov process (POMP) models, also known as hidden Markov mod
   A major practical limitation has been the computational difficulty in carrying out inference.
   When Laplace approximations are applicable, the Template Model Builder approach is available \citep{kristensen16}.
 Iterated filtering techniques apply to a more general class of POMP models, but the high-dimensional nature of PanelPOMP models adds additional methodological challenges.
-\revision{\editBayes}
+Full-likelihood Bayesian methods cannot readily accommodate the nonlinear, non-Gaussian mechanistic models considered here. 
+  Pseudomarginal Markov chain Monte Carlo methods are applicable in principle, but have limited practical applicability for this model class \citep[as explained in Section~2 of][]{haggstrom26}.
+We are not aware of any previous scientific study where non-Gaussian PanelPOMP models, with some parameters shared between units and some parameters specific to each unit, have been calibrated to multi-species panel data via maximum likelihood or pseudomarginal Bayesian inference.
 
   A central question when using model-based statistical inference to investigate ecological dynamics is to discover which biological details are necessary to include in a model to provide an adequate statistical explanation for the data.
   Our approach to answering this question uses standard tools of likelihood-based inference.
@@ -270,14 +273,14 @@ Section~\ref{sec:dis} is a concluding discussion.
 \section{A {\it Daphnia} mesocosm experiment}
 \label{sec:studysystem}
 
-\revision{\editExperimentalGoal}
-\revision{\editDaphnia}
+The experiment that motivates our case study asks a question of broad ecological importance: how does competition between a native and an invasive species change when both are attacked by a shared parasite? \citet{searle16} designed a replicated mesocosm experiment to address this, growing the North American native \textit{D.~dentifera} and the invasive \textit{D.~lumholtzi}, alone and together, with an algal food supply, and with or without a fungal parasite \textit{M.~bicuspidata} \citep[alternatively identified as {\it Australozyma monospora;}][]{lachance25}.
+{\it Daphnia} is a genus of filter-feeding zooplankton commonly known as ``water fleas.'' This diverse genus is a dominant grazer of algae and bacteria in freshwater lakes and rivers worldwide.
 \textit{D.~dentifera} is native to North American stratified lakes, whereas \textit{D.~lumholtzi} is an invasive species originating from Africa, Asia, and Australia.
 First observed in North America in the 1990s, \textit{D.~lumholtzi} has rapidly expanded across the United States, impacting native species and ecosystem dynamics \citep{havel93,searle16salinization}.
 This leads to ecological interest in understanding competition between \textit{D.~dentifera} and \textit{D.~lumholtzi}, two species with high evolutionary divergence having their most recent common ancestor around 145 million years ago \citep{kotov11,cornetti19}.
 \citet{searle16} hypothesized that the presence of a fast-growing invasive species, which has a high susceptibility to the native parasite {\it M.~bicuspidata}, could amplify the parasite in the native population.
 
-\revision{\editParthenogenesis}
+Female \textit{Daphnia} reproduce asexually in favorable situations, in a process called \textit{parthenogenesis} whereby females produce embryos that develop without fertilization.
 Maturation of juveniles to adults takes approximately five to ten days, depending on environmental conditions.
 In response to adverse environmental cues, \textit{Daphnia} produce males, and females reproduce sexually to produce durable resting eggs called ephippia \citep{radzikowski18,searle16salinization}.
 The ephippia can remain viable for many years, awaiting the return of favorable conditions.
@@ -490,7 +493,7 @@ Transition to the $R$ state represents death or removal of any species.
 \end{figure}
 
 Fig.~\ref{fig:flow_SIRJPF2} shows a diagram showing interactions in a two-species model where the \textit{Daphnia} are susceptible adult female (S), infected adult female (I), or juvenile (J), with a superscript $\invasive$ for invasive and $\native$ for native.
-\revision{\editMales}
+Male \textit{Daphnia} are excluded from this model because they are absent until late in the experiment, are physically smaller than females, and have low observed infection rates.
 We keep track of the aquatic parasite spore density (P) and the food density (F).
 Removal (i.e., death, consumption or destructive sampling) for any species is described by transition to class R.
 This dynamic system extends the basic SIR model fundamental to epidemiology \citep{weiss13}.
@@ -502,7 +505,7 @@ A version of SIRJPF2 with gamma noise, called SIRJPF2-Gamma, is presented in Sec
 
 The nonlinearity and intrinsic stochasticity of the SIRJPF2 model are characteristic features of dynamics in biological systems \citep{coulson04,wilkinson18}.
 In the following equations, the superscript $\species$ describes the species of \textit{Daphnia}, taking value ${\native}$ for native (\textit{D.~dentifera}) and ${\invasive}$ for invasive  (\textit{D.~lumholtzi}).
-\editSubscript
+The subscript $u$ ranges in $1:U$, with $U$ = 8, 9, or 10 depending on the experiment.
 Most parameters are written with potential dependence on $u$ to enable investigation of factors explaining differences between replicates.
 We will later establish that this dependence is not needed; random dynamic noise is sufficient to explain the observed differences between units.
 The experimentally determined sampling rate, $\delta = 0.013$ per day, and food replenishment rate, $\mu = 0.37 \times 10^6$ cells per liter per day, are fixed parameter values that are shared between units based on the experimental protocol.
@@ -585,7 +588,7 @@ Various plug-and-play inference methods including iterated filtering, particle M
 Algorithms and software for vector-valued POMP models could in principle be applied to PanelPOMP models, but in practice the high dimensionality of panel data requires modified algorithms.
 The panel iterated filter (PIF) algorithm of \citet{breto20} enables plug-and-play likelihood-based inference for general PanelPOMP models.
 We start by setting up some general notation that we use to describe PIF, a variant of PIF called the marginalized panel iterated filter (MPIF), and our specific model for the mesocosm experiment.
-\revision{\editMainTextTutorials}
+Practical computational implementation is described in supplementary tutorials (see Section~{\suppSecTutorials}).
 
 Time series data are collected on $\Unit$ units, labeled $1,2,\dots,\Unit$.
 Unit $\unit$ is observed at $N_u$ measurement times, denoted by $t_{\unit,1},t_{\unit,2},\dots,t_{\unit,N_\unit}$ which we write as $t_{\unit,1:N_\unit}$.
@@ -643,7 +646,12 @@ At each iteration, $m=\seq{1}{M}$, the magnitude of the perturbations is reduced
 By providing likelihood-based inference for a general class of nonlinear, non-Gaussian PanelPOMP models, PIF has the potential to facilitate discoveries in a wide range of scientific domains.
 This article provides a case study for such an application in the field of ecology.
 
-\revision{\editMPIF}
+All likelihood maximization in this article uses the marginalized variant of panel iterated filtering (MPIF; Fig.~{\mainFigPIF}; Algorithm~{\suppAlgMPIF}), rather than the panel iterated filter of \citet{breto20} in its original form.
+Both algorithms extend iterated filtering \citep{ionides15} to PanelPOMP models by associating a perturbed parameter value with each particle $j$ and using particle-filter resampling to concentrate the parameter swarm around the maximum likelihood estimate; they differ only in the parameter resampling step.
+When the swarm is filtered through the data of unit $u$, the algorithm of \citet{breto20} resamples not only the shared parameters $\phi$ and the focal unit's parameters $\psi_u$ but also the parameters $\psi_{\tilde u}$ of every other unit $\tilde u \neq u$, even though the data for unit $u$ are uninformative about $\psi_{\tilde u}$.
+The marginalized variant instead resamples only $\phi$ and $\psi_u$, leaving each $\psi_{\tilde u}$ unchanged while filtering through unit $u$.
+MPIF and PIF become different only in the presence of unit-specific parameters; they are identical when all parameters are shared between all units.
+We adopt MPIF here because, when many parameters are unit-specific, it converges to the maximum likelihood faster than the standard filter; \citet{wheeler25} establish its theoretical properties.
 \begin{figure}[h!]
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
@@ -719,7 +727,10 @@ As the number of units in the PanelPOMP model increases, the number of parameter
 Therefore, balancing model fit and parsimony becomes essential to avoid overly complex models.
 Here, we use AIC, defined to be twice the number of estimated parameters ($2p$) minus twice the maximized log-likelihood.
 AIC compensates for over-fitting by seeking to optimize out-of-sample forecast skill for a log-likelihood scoring rule \citep{aic74}.
-\revision{\editLANandAICforPOMP}
+A theoretical justification of the $2p$ penalty used by AIC is based on a local asymptotic quadratic approximation to the log likelihood in a neighborhood of the MLE, together with a normal approximation to the Fisher score \citep{aic74,konishi08}.
+This is essentially the same as the local asymptotic normality (LAN) property of Le Cam and the requirements for Wilks' Theorem.
+LAN has been studied for a general class of partially observed Markov processes \citep{bickel98}.
+Finite sample behavior of the likelihood ratio statistic has been found to match asymptotic theory fairly accurately in other POMP model contexts \citep{bhadra11,stocks20,wheeler25-arma}.
 %%
 %% REMOVED TO MEET LENGTH CONSTRAINT
 %% AIC penalizes complexity only so far as it affects generalization error for prediction; parsimony has additional scientific benefits, but the scientific value of model simplicity cannot be determined by a purely statistical criterion.
@@ -730,7 +741,9 @@ However, AIC has earned widespread use due to its clear theoretical motivation a
 Profile likelihood provides a useful approach for constructing confidence intervals in nonlinear stochastic systems \citep{simpson23}.
 Calculation of the profiles can validate that sufficient computational effort was conducted in order for the Monte Carlo optimization to converge: by increasing Monte Carlo replications, consistent convergence to the same maximum of the profile likelihood curve confirms adequate numerical effort for optimization.
 To obtain confidence intervals, we correct for the Monte Carlo uncertainty in the profile likelihood evaluations by using the Monte Carlo Adjusted Profile (MCAP) method of \citet{ionides17}.
-\revision{\editBootstrapMCAP}
+A simulation study showed some under-coverage when using the asymptotically justified profile cutoff (Section~\suppSecMCAPcoverage).
+The null distribution can be computed by simulation to obtain the correct coverage at the MLE, and we demonstrate this procedure for some parameters of interest in Section~\suppSecMCAPcoverage.
+For other parameters, where computational resources and scientific priorities do not support this intensive computation, we simply bear in mind that the coverage may be less than the target 95\%.
 <<Results, include=FALSE,echo=FALSE,results='hide', cache=cache_option>>=
 load('../Mixed-species/SIRJPF2/model/best_result.rda')
 mif.estimate = as.data.frame(t(mif.estimate))
@@ -833,8 +846,9 @@ $\tau^{\invasive}_{I}$      &  Measurement dispersion for infected invasive adul
 \hline
 \end{tabular}}
 \caption{
-\revision{\editResultsTableCaption}
-\revision{\editReminderShared}
+Summary of latent dynamic random variables and parameters in the SIRJPF2 model.
+  Estimated parameters have a point estimate and a 95\% Monte Carlo adjusted profile confidence interval (CI).
+In this version of SIRJPF2, parameters are shared between units and so their potential dependence on $\unit$ is suppressed.
 The superscript $\native$ and $\invasive$ represents native (\textit{D.~dentifera}) and invasive (\textit{D.~lumholtzi}) respectively.
 }
 \label{tab:estimates}
@@ -888,7 +902,9 @@ and a version of the SIRJPF2 model where the Gaussian noise has been replaced wi
 
 
 The SIRJPF2 model quantitatively describes the observed data better than any of the alternatives, while simultaneously providing a plausible mechanistic description of the experimental system.
-\revision{\editNewModelComparisonExplanation}
+AIC applies to the non-nested comparisons in Table~{\mainTableModelComparison} because each model is scored by its maximized log-likelihood on the same data.
+  The advantage of SIRJPF2 over the negative binomial benchmarks and the deterministic model of \citet{searle16} is large relative to any plausible Monte Carlo or approximation error, and so provides decisive support for the mechanistic model.
+  Smaller differences, such as those among SIRJPF2 and its reduced variants, warrant more caution since the asymptotic argument underlying AIC can be inaccurate for these models (Section~{\suppSecSimModelSelection}).
 Having assessed the fit of our model, we have some support for interpreting the estimated parameters of the model.
 We proceed to do this, acknowledging the caveat that it is hard to rule out the possibility that some biological details in the model are misspecified in ways that may lead to confounding with the modeled mechanisms and therefore bias in the causal interpretation of estimated parameters \citep{wheeler24}.
 
@@ -926,7 +942,13 @@ By contrast, these parameters are better identified in the treatments without th
 
 Alternative  SIRJPF2 model specifications were fitted with various parameters taken to be unit-specific.
 The log-likelihood estimates and corresponding AIC values for these models are presented in Supplementary Table~{\suppTableUnitSpecificTest}.
-\revision{\editParametricBootstrap}
+A simulation study showed that the chi-square approximation to the likelihood ratio test, supported by Wilks' Theorem, is sometimes inaccurate in this situation (Section~\suppSecSimModelSelection).
+To better understand this, we present a simple toy model caricaturing the task of testing for shared parameters in a PanelPOMP model.
+In this toy model (Section~\suppSecFailureChiSquare), it is apparent that the regularity conditions for Wilks' Theorem fail.
+We therefore test using a simulation-based distribution for the likelihood ratio statistic at the MLE.
+AIC is justified by an asymptotic quadratic approximation to the log-likelihood \citep{aic74} similar to Wilks' Theorem, and so these results also bring into question the accuracy of AIC for model selection.
+Large discrepancies of AIC are plausibly resistant to violations of asymptotic justifications.
+Small discrepancies should not be considered strong evidence for model selection.
 Similar results hold for the other treatments (Tables~{\suppTableSIRJPFdentiferaUnitSpecific}, {\suppTableSIRJPLumholtziUnitSpecific}, {\suppTableSRJFiiUnitSpecific}, {\suppTableSRJFdentiferaUnitSpecific}, {\suppTableSRJFlumholtziUnitSpecific}).
 Consequently, we choose to select the model with all shared parameters, as it offers a more parsimonious and robust representation of the system dynamics without substantially compromising the explanatory power.
 The confidence intervals are obtained by MCAP, as shown in Fig.~{\suppFigSIRJPFiiProfiles} for the SIRJPF2 model, and Figs.~{\suppFigSIRJPFdentiferaProfiles}, {\suppFigSIRJPFlumholtziProfiles}, {\suppFigSRJFiiProfiles}, {\suppFigSRJFdentiferaProfiles}, {\suppFigSRJFlumholtziProfiles} for other treatments.
@@ -936,7 +958,7 @@ One way to reconcile these results is the possibility that \textit{Daphnia} whic
 There are six genotypes in each experimental unit, and we only observe population-level dynamics rather than individual-level data.
 When modeling these dynamics, our parameters of interest actually represent population-level means.
 In other words, given this specific combination of genotypes, $\xi > 1$ indicates that at the population level, the average filtration rate of infected \textit{Daphnia} is higher than that of susceptible \textit{Daphnia}.
-\revision{\editSimpson}
+However, the direction can be reversed at the individual level, as an instance of Simpson’s paradox \citep{bickel75}.
 $\xi > 1$ could also be a result of reverse causation due to unmodeled heterogeneity: \textit{Daphnia} with higher filtering rate are exposed to more pathogen spores and so filtering rate can causally affect infection status in addition to any causal effect of infection status on filtering rate.
 A subsequent investigation extending the model and measurements to include \textit{Daphnia} size and genotype could help to clarify this.
 
@@ -1145,7 +1167,7 @@ Our modeling and inference approach could be extended to include data on males a
 Data science is having a transformative impact on ecological science \citep{mouquet15} and yet too few studies undertake the task of reconciling ecological theory with time series data \citep{peacor22}.
 We have shown that our panel data methodology can allow full-information plug-and-play likelihood-based inference for the complex partially observed nonlinear stochastic dynamic models required to carry out this reconciliation.
 If the previous shortage of such data analyses is evidence for the previous lack of effective methods, PanelPOMP methodology should facilitate many previously intractable scientific investigations.
-\revision{\editMPIFdiscussion}
+Our analysis was facilitated by the development of marginalized panel iterated filtering methodology \citep{wheeler25}.
 Further advances in methodology, such as automatic differentiation for particle filters \citep{tan24}, will continue to increase the numerical tractability of PanelPOMP models.
 
 Despite the complexity of our SIRJPF2 model, there are various ways in which further biological mechanisms could be incorporated.
@@ -1153,7 +1175,7 @@ Our general plug-and-play framework can be further extended, and information cri
 For example, we could have incorporated the phenomenon that \textit{Daphnia} with advanced infection have reduced feeding rate, or we could have allowed for the possibility that recently infected \textit{Daphnia} can continue to reproduce.
 Additional residual analysis can search for patterns suggesting model improvements, following a similar approach to the residual analysis carried out here.
 
-Although we did not calibrate the model using juvenile data {\revision\editJuveniles}, the addition of latent $J^{\species}_{\unit}$ states leads to an improved statistical fit.
+Although we did not calibrate the model using juvenile data \citep[to facilitate comparison with the analysis of][]{searle16}, the addition of latent $J^{\species}_{\unit}$ states leads to an improved statistical fit.
 The inclusion of the juvenile stage provides a delay in the {\em Daphnia} population growth dynamics, and introduces competition between juveniles and adults for available food resources.
 Juveniles rarely exhibit disease, perhaps because of the latency in the parasite's development within its host, but they nevertheless play a significant role in the infection dynamics.
 While we have shown the relevance of age-structured dynamics for understanding the data on adults, future work could identify the role of juveniles in the system dynamics more precisely.
@@ -1182,7 +1204,10 @@ The flexibility of the PanelPOMP model class provides many opportunities for dev
 
 \section*{Significance Statement}
 
-\revision{\editSignificance}
+Collections of partially observed nonlinear stochastic dynamic systems arise in diverse scientific applications and raise methodologically challenging statistical inference problems.
+We considered this task in the context of analyzing panel time series data collected from ecological studies.
+We developed and demonstrated data analysis techniques that apply to a flexible model class, permitting scientists to obtain statistically efficient inference on models describing scientifically plausible mechanisms.
+For our experiment, a model with stochastic dynamics provided simpler interpretation than previous deterministic models: variation between experimental replicates was adequately described by dynamic noise rather than systematic differences between replicates.
 
 \begin{acks}[Acknowledgments]
 A. A. King is affiliated with the Center for the Study of Complex Systems, University of Michigan.
