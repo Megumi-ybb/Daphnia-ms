@@ -181,3 +181,6 @@ By construction, the test holds the rate of selecting an unnecessary unit-specif
 % si S4, end: AIC in nats (R3.3)
 \newcommand\editAICnats{We are not aware of simulation-based adjustments to AIC for dynamic systems; these would require simulation-based evaluation of Kullback-Leibler divergence, which is a hard problem.
 A difference of $\Delta$ in AIC estimates a difference of $\Delta/2$ in expected Kullback-Leibler divergence from the data-generating process, measured in natural logarithm units (nats).}
+
+
+\newcommand\editMLEbias{The downward bias observed for the process-noise parameters ($\sigma_P$ and $\sigma_F$) in Figure~S1 is not unexpected. In linear models, maximum likelihood estimators of variance components are known to be biased downward \citep{harville77}. Although there is no direct analytical translation from linear models to our nonlinear, non-Gaussian panelPOMP model, similar finite-sample behavior for $\sigma_P$ and $\sigma_F$ is plausible, and a downward bias contributes to under-coverage of profile likelihood confidence intervals shown in Figure~S1. More broadly, asymptotic profile confidence intervals and likelihood ratio tests can depart from their nominal levels in finite samples, and parametric bootstrap calibration offers a simple but effective practical refinement \citep{beran87,beran88}.}
