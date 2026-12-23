@@ -87,3 +87,97 @@
 % into ms.Rnw (Dec 2026); the R1 version of this file is frozen in
 % Daphnia-paper-review/r1/edits.tex for the R1 response letter.
 
+
+% Section added in R2 (last, so no existing number changes).
+\newcommand\suppSecComputationalCost{S16}
+
+% AI-drafted note (Ed's request, letter R2). Becomes \byc once BY has reviewed it.
+\providecommand\claude[1]{{\color{violet}[Claude: #1]}}
+
+% ---------- ms.Rnw ----------
+
+% ms abstract (R1.3)
+\newcommand\editAbstractScience{Scientifically, we found that mesocosms in a treatment group behave as stochastic replicates: across the treatment-by-species combinations considered, a parametric bootstrap likelihood ratio test rejected the model with parameters shared across replicate mesocosms in only one of 30 comparisons with mesocosm-specific alternatives.}
+
+% ms Sec 1 (R1.1)
+\newcommand\editAICpurpose{We calculate Akaike's Information Criterion (AIC) to compare the predictive skill of rival mechanistic models, accounting for over-fitting \citep{aic74}.}
+
+% ms Sec 4, after "one 36-core Linux machine." (R3.1)
+\newcommand\editComputeTime{On this machine, each likelihood maximization took about 40 hours and each profile about \bye{Y} hours.
+The simulation-based checks in Sections~\suppSecMCAPcoverage, \suppSecSimModelSelection\ and~\suppSecSIRJPFii\ repeat these calculations on 100 simulated datasets and took about \bye{2 days} per parameter or test on \bye{hardware} (Section~\suppSecComputationalCost).}
+
+% ms Sec 5, end of the paragraph on AIC in Table 2 (R1.1)
+\newcommand\editAICnotTest{AIC is not designed to be a formal hypothesis test but to select a good predictive model \citep{aic74}, so for the scientific hypothesis of shared versus unit-specific parameters we use a likelihood ratio test calibrated by simulation.}
+
+% ms Sec 5, replaces the AIC sentences after the bootstrap test (R1.1)
+\newcommand\editAICjustification{AIC is justified by an asymptotic quadratic approximation to the log-likelihood \citep{aic74} similar to Wilks' Theorem, and so these results also bring into question the accuracy of AIC as an estimate of predictive skill measured by relative Kullback-Leibler divergence.
+Large discrepancies of AIC are plausibly resistant to violations of asymptotic justifications.}
+
+% ms Sec 5, replaces "Similar results hold for the other treatments" (R1.3)
+\newcommand\editBootstrapPvalues{For the SIRJPF2 model, none of the seven unit-specific alternatives is significant at the 5\% level and the smallest bootstrap p-value is $0.1$, for unit-specific infected-host mortality rates.
+Across all six treatment-by-species combinations (Tables~\suppTableUnitSpecificTest, \suppTableSIRJPFdentiferaUnitSpecific, \suppTableSIRJPLumholtziUnitSpecific, \suppTableSRJFiiUnitSpecific, \suppTableSRJFdentiferaUnitSpecific\ and \suppTableSRJFlumholtziUnitSpecific), only one of the 30 unit-specific alternatives is significant at the 5\% level ($\theta_I^{\native}$ in the native \emph{D.~dentifera} treatment, $p=0.01$; see Section~\suppSecSIRJPF), about the number expected by chance if every null hypothesis were true \bye{I will do this later: Bonferroni-adjusted $p$ over the 30 tests, after rerunning this test with $B\approx 1000$}.}
+
+% ---------- si.Rnw ----------
+
+% si S1, new paragraph after the MCAP introduction (R3.2)
+\newcommand\editCIinterpretation{Confidence intervals describe the parameter values consistent with the data, given the model.
+Ecological models such as SIRJPF2 are best regarded as working hypotheses, and interval widths can depend on scientific decisions about which parameters are treated as known.
+We therefore caution against scientific conclusions that depend critically on whether the coverage of an interval is 80\% or 95\%.
+For the parameters we checked, the basic MCAP intervals cover the true value for 76\% to 88\% of simulated datasets, and intervals 1.3 to 2.1 times wider on the log scale are needed to reach 95\% coverage (Section~\suppSecMCAPcoverage).
+Where exact coverage matters for a particular parameter, the simulation-based correction of Section~\suppSecMCAPcoverage\ is available, at the computational cost given in Section~\suppSecComputationalCost.}
+
+% si S3, first sentence: theta^* (R2.4)
+\newcommand\editMCAPsimulate{We simulated $B=100$ datasets from the fitted all-shared SIRJPF2 maximum likelihood estimate, which we denote by $\theta^*$, and on each one we recomputed the MCAP profile and asked whether its $95\%$ interval contained $\theta^*$.}
+
+% si S3, the corrected interval in three steps (R2.4)
+\newcommand\editMCAPcorrection{Where this under-covers, we also report a corrected interval, calibrated by this parametric bootstrap in three steps: (i) for each simulated dataset $b$, record the profile drop at $\theta^*$, $D_b=\ell^{\max}_b-\ell_b(\theta^*)$; (ii) set $c$ to the $95$th percentile of $D_1,\dots,D_B$; (iii) cut the profile for the data at $c$.}
+
+% si Table S1 on the raw scale, and its caption (R2.1, R2.2)
+\newcommand\editTableMCAPcoverage{%
+\begin{tabular}{lcccccc}
+\toprule
+ & & \multicolumn{2}{c}{Basic ($c=1.92$)} & \multicolumn{3}{c}{Corrected} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Parameter & $\theta^*$ & $95\%$ CI & cov. & cutoff $c$ & $95\%$ CI & cov. \\
+\midrule
+$r^{\native}$   & $4.08\cdot 10$ & ($2.64\cdot 10$, $1.94\cdot 10^{2}$) & $88.0\%$ & $2.79$ & ($2.27\cdot 10$, $3.02\cdot 10^{2}$) & $95.0\%$ \\
+$\sigma_P$      & $2.71\cdot 10^{-1}$ & ($4.41\cdot 10^{-2}$, $4.20\cdot 10^{-1}$) & $87.0\%$ & $3.91$ & ($2.97\cdot 10^{-2}$, $5.73\cdot 10^{-1}$) & $95.0\%$ \\
+$\sigma_F$      & $1.44\cdot 10^{-1}$ & ($5.41\cdot 10^{-2}$, $2.33\cdot 10^{-1}$) & $76.0\%$ & $4.77$ & ($1.65\cdot 10^{-2}$, $3.46\cdot 10^{-1}$) & $95.0\%$ \\
+$r^{\invasive}$ & $2.15\cdot 10^{5}$ & \multicolumn{5}{c}{non-identifiable; nominal $94.0\%$ coverage degenerate} \\
+\bottomrule
+\end{tabular}}
+\newcommand\editTableMCAPcoverageCaption{Parametric-bootstrap coverage of the MCAP $95\%$ confidence intervals for the SIRJPF2 model, on the raw scale used in Table~1 of the main text.
+The estimate $\theta^*$ and both intervals are computed from the data; the coverage rates and the corrected cutoff $c$ are computed from $B=100$ datasets simulated at $\theta^*$.
+The basic interval uses the asymptotic cutoff $c=1.92$ and matches Table~1; the corrected interval cuts the same profile at the calibrated cutoff $c$ that gives $95\%$ coverage on the simulations.
+The invasive birth rate $r^{\invasive}$ has a flat profile and is not separately identifiable, so we omit it from the correction.
+Coverage rates are binomial proportions over the $B=100$ simulated datasets, so they carry a Monte Carlo standard error of at most about $0.05$.}
+
+% si S3, replaces "It was not practical ..." (R2.5)
+\newcommand\editMCAPcost{The corrected interval requires an MCAP profile for each of the $B=100$ simulated datasets, and with Pypomp \citep{abkemeier26-pypomp} this took about \bye{2 days} per parameter on \bye{hardware}.
+We therefore limited the study to these four parameters, and we report the basic MCAP interval in Table~1 of the main text, with the understanding that more precise results are available for parameters of particular interest.}
+
+% si S4, AIC is not a test (R3.3)
+\newcommand\editAICnotTestSI{AIC is not designed to be a formal hypothesis test \citep{aic74}; its goal is to select a good predictive model, and so we do not attach p-values to differences in AIC.}
+
+% si Table S2 with the LRT columns, and its caption (R1.2)
+\newcommand\editTableAICspecificity{%
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{AIC selects} & \multicolumn{2}{c}{LRT selects} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Data-generating truth & all-shared & $\theta_I^{\native}$ unit-specific & all-shared & $\theta_I^{\native}$ unit-specific \\
+\midrule
+All-shared                         & 0.78 & 0.22 & 0.96 & 0.04 \\
+$\theta_I^{\native}$ unit-specific & 0.08 & 0.92 & 0.28 & 0.72 \\
+\bottomrule
+\end{tabular}}
+\newcommand\editTableAICspecificityCaption{Proportions of model selections by AIC and by a likelihood ratio test (LRT) at the 5\% level, when choosing between shared and unit-specific models. Rows are data-generating truths, so the diagonal gives the rate at which each method recovers the truth.}
+
+% si S4, LRT calibration paragraph (R1.2)
+\newcommand\editLRTcalibration{Table~\suppTableAICspecificity\ also gives the selection rates of a likelihood ratio test at the 5\% level, whose critical value, $20.1$, is the $95$th percentile of the likelihood ratio statistic over the $50$ panels simulated under the all-shared truth; the chi-square approximation with $7$ degrees of freedom gives $14.1$.
+This approximates the parametric bootstrap test of Section~\suppSecSIRJPFii, which would require a separate bootstrap for each simulated panel.
+By construction, the test holds the rate of selecting an unnecessary unit-specific parameter near 5\%, at the cost of lower power (72\% compared with 92\% for AIC).}
+
+% si S4, end: AIC in nats (R3.3)
+\newcommand\editAICnats{We are not aware of simulation-based adjustments to AIC for dynamic systems; these would require simulation-based evaluation of Kullback-Leibler divergence, which is a hard problem.
+A difference of $\Delta$ in AIC estimates a difference of $\Delta/2$ in expected Kullback-Leibler divergence from the data-generating process, measured in natural logarithm units (nats).}

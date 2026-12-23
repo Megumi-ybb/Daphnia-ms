@@ -132,7 +132,7 @@ opts_chunk$set(echo = TRUE, cache = cache_option)
 }
 
   mysignif_ll_AIC <- function (x, digits = 1) {
-   myround(x, digits - ceiling(log10(sqrt(x*x))))
+   myround(x, 1) # one decimal in every table (AE, R2); log-likelihood MC SE is about 0.35, so digits is ignored
   }
 
   mysignif <- function(x, digits = 2) {
@@ -204,7 +204,7 @@ We analyze data from a mesocosm experiment in which two species of the freshwate
 Time series data were collected on replicated mesocosms under six treatment conditions.
 Iterated filtering enables maximization of the likelihood for scientifically motivated nonlinear partially observed Markov process models, providing access to standard likelihood-based methods for parameter estimation, confidence intervals, hypothesis testing, model selection and diagnostics.
 This toolbox allows scientists to propose and evaluate scientifically motivated stochastic dynamic models for panel data, constrained only by the requirement to write code to simulate from the model and to specify a measurement distribution describing how the system state is observed.
-Scientifically, we found that mesocosms in a treatment group behave as stochastic replicates: across all treatment-by-species combinations considered, a model with parameters shared across replicate mesocosms is preferred over models with mesocosm-specific parameters using a parametric bootstrap likelihood ratio test.
+\editAbstractScience{}
 Thus, stochastic models can provide a parsimonious explanation of the observed variation between replicates.
 \end{abstract}
 
@@ -260,7 +260,7 @@ We are not aware of any previous scientific study where non-Gaussian PanelPOMP m
   We compare the model likelihood to statistical benchmarks, such as linear or autoregressive models, seeking to continue improving a mechanistic model until it captures the predictability of the data with at least comparable skill to a simple non-mechanistic analysis \citep{wheeler24,li24}.
  Our goal is to ensure that the proposed dynamic model provides a plausible mechanistic description of the dynamic system, supported by evidence that the model also provides a suitable quantitative description of data that arise from the system.
   To do this, we study residuals and conditional log-likelihood anomalies for each data point to identify relative weaknesses and strengths of different models.
-  We calculate Akaike's Information Criterion (AIC) to compare the overall fit of rival mechanistic models \citep{aic74}.
+  \editAICpurpose{}
 We compute profile likelihood confidence intervals, making appropriate adjustment for Monte Carlo uncertainty \citep{ionides17,ning21}.
 All these techniques are predicated on an ability to evaluate and maximize the log-likelihood function.
 This ability was unlocked by panel iterated filtering \citep{breto20} and we demonstrate empirically that this is further strengthened by a new marginalized panel iterated filtering algorithm.
@@ -593,7 +593,7 @@ Practical computational implementation is described in supplementary tutorials (
 Time series data are collected on $\Unit$ units, labeled $1,2,\dots,\Unit$.
 Unit $\unit$ is observed at $N_u$ measurement times, denoted by $t_{\unit,1},t_{\unit,2},\dots,t_{\unit,N_\unit}$ which we write as $t_{\unit,1:N_\unit}$.
 For our example, $N_{\unit}=N=10$, and $t_{\unit,n}=t_n=5n+2$ days, though the algorithms and software used do not need regular observation times.
-The observation on unit $\unit$ at time $t_{\unit,n}$ is denoted by $y^*_{\unit,n}$,
+The observation on unit $\unit$ at time $t_{\unit,n}$ is denoted by $y_{\unit,n}$,
 and in our example this corresponds to a vector of measured densities of {\it Daphnia} classified by species, life stage, and infection status.
 The data are modeled by a stochastic process $\{Y_{\unit,n}, \unit\in \seq{1}{\Unit}, n\in \seq{1}{N_\unit}\}$.
 We suppose there is an unobserved continuous-time Markov process $\{ X_\unit(t), t_{u,0}\le t\le t_{N_u}\}$ such that $Y_{u,n}$ is a noisy measurement of $X_u(t_{u,n})$.
@@ -623,7 +623,7 @@ We do that using Euler's method \citep{kloeden99}.
 A defining feature of a PanelPOMP is that the latent processes are modeled as independent across units, so the data generating models for each unit are linked only via the shared parameter vector, $\phi$.
 The likelihood function can therefore be written as
 \begin{equation}
-\mathcal{L}(\theta) = \prod_{\unit=1}^{U} \int f_{Y_{\unit,1:N}|X_{\unit,1:N}}(y^*_{\unit,1:N}|x_{\unit,1:N};\phi,\psi_{\unit}) \, f_{X_{\unit,1:N}}(x_{\unit,1:N};\phi,\psi_\unit)\, dx_{\unit,1:N}.
+\mathcal{L}(\theta) = \prod_{\unit=1}^{U} \int f_{Y_{\unit,1:N}|X_{\unit,1:N}}(y_{\unit,1:N}|x_{\unit,1:N};\phi,\psi_{\unit}) \, f_{X_{\unit,1:N}}(x_{\unit,1:N};\phi,\psi_\unit)\, dx_{\unit,1:N}.
 \end{equation}
 Here, we are supposing the existence of conditional probability densities; these may be interpreted as probability mass functions if the latent process and/or the measurement model are discrete-valued.
 The likelihood function cannot generally be evaluated explicitly.
@@ -720,6 +720,7 @@ The likelihood maximization via the PIF algorithm was conducted in three success
 This tempering approach has commonly been found useful for iterated filtering applications \citep{bhadra11}.
 After completing each stage, we selected the top 25\% of parameter values ranked by their corresponding log-likelihoods and used these as the initial parameter swarm for the subsequent stage.
 Numerical experimentation under this setting provided log-likelihood estimates with standard error $0.35$ and adequately supported parameter inference while keeping computations within the capabilities of one 36-core Linux machine.
+\editComputeTime{}
 
 In PanelPOMP models, it is necessary to decide which parameters should be shared across units, versus which should be unit-specific.
 This decision can be guided both by scientific considerations and by empirical evidence.
@@ -905,6 +906,7 @@ The SIRJPF2 model quantitatively describes the observed data better than any of 
 AIC applies to the non-nested comparisons in Table~{\mainTableModelComparison} because each model is scored by its maximized log-likelihood on the same data.
   The advantage of SIRJPF2 over the negative binomial benchmarks and the deterministic model of \citet{searle16} is large relative to any plausible Monte Carlo or approximation error, and so provides decisive support for the mechanistic model.
   Smaller differences, such as those among SIRJPF2 and its reduced variants, warrant more caution since the asymptotic argument underlying AIC can be inaccurate for these models (Section~{\suppSecSimModelSelection}).
+\editAICnotTest{}
 Having assessed the fit of our model, we have some support for interpreting the estimated parameters of the model.
 We proceed to do this, acknowledging the caveat that it is hard to rule out the possibility that some biological details in the model are misspecified in ways that may lead to confounding with the modeled mechanisms and therefore bias in the causal interpretation of estimated parameters \citep{wheeler24}.
 
@@ -945,11 +947,9 @@ The log-likelihood estimates and corresponding AIC values for these models are p
 A simulation study showed that the chi-square approximation to the likelihood ratio test, supported by Wilks' Theorem, is sometimes inaccurate in this situation (Section~\suppSecSimModelSelection).
 To better understand this, we present a simple toy model caricaturing the task of testing for shared parameters in a PanelPOMP model.
 In this toy model (Section~\suppSecFailureChiSquare), it is apparent that the regularity conditions for Wilks' Theorem fail.
-We therefore test using a simulation-based distribution for the likelihood ratio statistic at the MLE.
-AIC is justified by an asymptotic quadratic approximation to the log-likelihood \citep{aic74} similar to Wilks' Theorem, and so these results also bring into question the accuracy of AIC for model selection.
-Large discrepancies of AIC are plausibly resistant to violations of asymptotic justifications.
-Small discrepancies should not be considered strong evidence for model selection.
-Similar results hold for the other treatments (Tables~{\suppTableSIRJPFdentiferaUnitSpecific}, {\suppTableSIRJPLumholtziUnitSpecific}, {\suppTableSRJFiiUnitSpecific}, {\suppTableSRJFdentiferaUnitSpecific}, {\suppTableSRJFlumholtziUnitSpecific}).
+We therefore test using a simulation-based distribution for the likelihood ratio statistic at the MLE, obtained by a parametric bootstrap (Section~\suppSecSIRJPFii).
+\editAICjustification{}
+\editBootstrapPvalues{}
 Consequently, we choose to select the model with all shared parameters, as it offers a more parsimonious and robust representation of the system dynamics without substantially compromising the explanatory power.
 The confidence intervals are obtained by MCAP, as shown in Fig.~{\suppFigSIRJPFiiProfiles} for the SIRJPF2 model, and Figs.~{\suppFigSIRJPFdentiferaProfiles}, {\suppFigSIRJPFlumholtziProfiles}, {\suppFigSRJFiiProfiles}, {\suppFigSRJFdentiferaProfiles}, {\suppFigSRJFlumholtziProfiles} for other treatments.
 
